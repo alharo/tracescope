@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BreachResults } from './components/BreachResults';
 import { IndonesianBreachCatalog } from './components/IndonesianBreachCatalog';
+import { OsintStatusPanel } from './components/OsintStatusPanel';
 import { RiskGauge } from './components/RiskGauge';
 import { SecurityChecklist } from './components/SecurityChecklist';
 import { UsernameResults } from './components/UsernameResults';
@@ -315,6 +316,9 @@ export default function App() {
             <a href="#katalog-indonesia" className="hover:text-emerald-400 transition">
               {t.navCatalog}
             </a>
+            <a href="#osint-status" className="hover:text-emerald-400 transition">
+              {lang === 'en' ? 'OSINT Status' : 'Status OSINT'}
+            </a>
             <a href="#privasi" className="hover:text-emerald-400 transition">
               {t.navPrivacy}
             </a>
@@ -564,6 +568,9 @@ export default function App() {
 
         {/* Regional (ID) or Global (EN) Breach Catalog */}
         <IndonesianBreachCatalog lang={lang} />
+
+        {/* Periodic OSINT Sync & Source Health Monitor */}
+        <OsintStatusPanel lang={lang} />
 
         {/* Privacy Architecture Section */}
         <section id="privasi" className="scroll-mt-24">

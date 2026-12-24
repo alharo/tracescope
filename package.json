@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b --noEmit 2>/dev/null || tsc --noEmit && vite build",
     "preview": "vite preview",
-    "pages:dev": "wrangler pages dev dist --port 8788"
+    "pages:dev": "wrangler pages dev dist --port 8788",
+    "sync:osint": "node scripts/sync-osint.mjs"
   },
   "bugs": {
     "url": "https://github.com/alharo/tracescope/issues"

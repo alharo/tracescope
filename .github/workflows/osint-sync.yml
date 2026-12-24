@@ -1,0 +1,37 @@
+name: Periodic OSINT Sync & Source Health Monitor
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC (09:00 WIB)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-osint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run OSINT Breach Feed & Source Health Sync
+        run: node scripts/sync-osint.mjs
+
+      - name: Commit & Push updated OSINT snapshots
+        run: |
+          if git diff --quiet src/data/osintFeed.json src/data/osintHealth.json; then
+            echo "No OSINT changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/osintFeed.json src/data/osintHealth.json
+          git commit -m "chore(osint): periodic OSINT breach feed & source health sync"
+          git push

@@ -1,0 +1,416 @@
+{
+  "lastSyncedAt": "2026-12-24T07:56:53.661Z",
+  "schedule": "Daily 02:00 UTC (09:00 WIB)",
+  "totalGlobalBreachesTracked": 1133,
+  "sources": [
+    {
+      "name": "Have I Been Pwned",
+      "status": "operational",
+      "count": 1064,
+      "latencyMs": 243
+    },
+    {
+      "name": "XposedOrNot",
+      "status": "operational",
+      "count": 811,
+      "latencyMs": 53
+    }
+  ],
+  "latestGlobalBreaches": [
+    {
+      "id": "hibp-stanleyblackanddecker",
+      "platform": "Stanley Black & Decker",
+      "domain": "stanleyblackanddecker.com",
+      "date": "2026-12-17",
+      "addedDate": "2026-12-23T18:38:13Z",
+      "year": 2026,
+      "records": 4571203,
+      "scale": "~4.6M records",
+      "exposedFields": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses",
+        "Support tickets",
+        "Warranty claims"
+      ],
+      "summary": "In December 2026, the Redwire extortion group claimed to have breached tool manufacturer Stanley Black & Decker, the parent company of brands including DeWalt, Craftsman and Black+Decker. Redwire subsequently published o",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-nestle",
+      "platform": "Nestlé",
+      "domain": "nestle.com",
+      "date": "2026-12-07",
+      "addedDate": "2026-12-20T07:18:08Z",
+      "year": 2026,
+      "records": 1048287,
+      "scale": "~1.0M records",
+      "exposedFields": [
+        "Email addresses",
+        "Employers",
+        "Geographic locations",
+        "Job titles",
+        "Names",
+        "Phone numbers"
+      ],
+      "summary": "In December 2026, reports emerged of a data breach at Swiss food and beverage company Nestlé. The extortion group The Cabal subsequently published a copy of Nestlé's Microsoft Entra ID directory containing almost 1M empl",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-fnatic",
+      "platform": "Fnatic",
+      "domain": "fnatic.com",
+      "date": "2026-12-11",
+      "addedDate": "2026-12-12T15:59:56Z",
+      "year": 2026,
+      "records": 269727,
+      "scale": "~270K records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Geographic locations",
+        "Passwords",
+        "Purchases",
+        "Social media profiles"
+      ],
+      "summary": "In December 2026, the esports organisation Fnatic suffered a data breach that exposed 270k unique email addresses. The compromised data also included usernames, countries, dates of birth, linked social media profiles, me",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-breachforumsbreachedst",
+      "platform": "BreachForums (breached.st)",
+      "domain": "breached.st",
+      "date": "2026-12-03",
+      "addedDate": "2026-12-10T22:12:44Z",
+      "year": 2026,
+      "records": 330428,
+      "scale": "~330K records",
+      "exposedFields": [
+        "Display names",
+        "Email addresses",
+        "Usernames"
+      ],
+      "summary": "In December 2026, a data breach of the breached.st incarnation of the BreachForums hacking forum was published to a rival forum. The data contained 330k unique email addresses along with usernames and display names, with",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-doordash2026",
+      "platform": "DoorDash (2026)",
+      "domain": "doordash.com",
+      "date": "2026-10-22",
+      "addedDate": "2026-12-07T06:46:10Z",
+      "year": 2026,
+      "records": 273905108,
+      "scale": "~273.9M records",
+      "exposedFields": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In November 2026, DoorDash identified an AI-powered cyberattack and subsequent data breach they believe commenced in October. A group calling themselves \"The Cabal\" later claimed responsibility for the breach and publish",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-breachforums2026",
+      "platform": "BreachForums (2026)",
+      "domain": "bf.st",
+      "date": "2026-12-01",
+      "addedDate": "2026-12-02T06:50:23Z",
+      "year": 2026,
+      "records": 711462,
+      "scale": "~711K records",
+      "exposedFields": [
+        "Email addresses",
+        "Forum posts",
+        "Passwords",
+        "Private messages",
+        "Usernames"
+      ],
+      "summary": "In December 2026, a recent incarnation of the BreachForums hacking forum was breached by a rival forum and its data published publicly. The data included 711k unique email addresses belonging to both registered users and",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-arte",
+      "platform": "ARTE",
+      "domain": "arte.tv",
+      "date": "2026-11-11",
+      "addedDate": "2026-12-02T05:03:09Z",
+      "year": 2026,
+      "records": 576724,
+      "scale": "~577K records",
+      "exposedFields": [
+        "Email addresses",
+        "Names"
+      ],
+      "summary": "In November 2026, data from several services operated by the French-German broadcaster ARTE was published to a public hacking forum. The data included 577k unique email addresses, with approximately 20% of the addresses ",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "xon-lifestance",
+      "platform": "LifeStance",
+      "domain": "lifestance.com",
+      "date": "2026-12-01",
+      "addedDate": "2026-12-01",
+      "year": 2026,
+      "records": 1684165,
+      "scale": "~1.7M records",
+      "exposedFields": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Personal health data",
+        "Support tickets",
+        "Survey results"
+      ],
+      "summary": "LifeStance Health, a mental and behavioural healthcare services provider, was allegedly breached by the Redwire ransomware group in December 2026, with data later published online exposing 1.7M unique email addresses bel",
+      "source": "XposedOrNot",
+      "isIndonesian": false
+    },
+    {
+      "id": "xon-breachedst",
+      "platform": "BreachedSt",
+      "domain": "breached.st",
+      "date": "2026-12-01",
+      "addedDate": "2026-12-01",
+      "year": 2026,
+      "records": 335204,
+      "scale": "~335K records",
+      "exposedFields": [
+        "Email addresses",
+        "Usernames",
+        "Display names"
+      ],
+      "summary": "BreachForums, a hacking forum operating under the breached/st domain, suffered a data breach in December 2026, with data subsequently published on a rival forum exposing 335k unique email addresses along with usernames, ",
+      "source": "XposedOrNot",
+      "isIndonesian": false
+    },
+    {
+      "id": "xon-breachforums-2026",
+      "platform": "BreachForums-2026",
+      "domain": "bf.st",
+      "date": "2026-12-01",
+      "addedDate": "2026-12-01",
+      "year": 2026,
+      "records": 718860,
+      "scale": "~719K records",
+      "exposedFields": [
+        "Email addresses",
+        "Usernames",
+        "Passwords"
+      ],
+      "summary": "BreachForums, a hacking forum, was compromised by a rival forum in December 2026, with data subsequently published online exposing 718k unique email addresses belonging to registered users and individuals whose informati",
+      "source": "XposedOrNot",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-decathlon",
+      "platform": "Decathlon",
+      "domain": "decathlon.fr",
+      "date": "2026-11-22",
+      "addedDate": "2026-11-29T23:50:14Z",
+      "year": 2026,
+      "records": 137535,
+      "scale": "~138K records",
+      "exposedFields": [
+        "Email addresses",
+        "Names",
+        "Phone numbers",
+        "Physical addresses",
+        "Purchases"
+      ],
+      "summary": "In November 2026, French sporting goods retailer Decathlon suffered a data breach at one of its external service providers. The data was subsequently published to a popular hacking forum and contained 138k unique email a",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
+    {
+      "id": "hibp-bromcom",
+      "platform": "Bromcom",
+      "domain": "bromcom.com",
+      "date": "2026-09-06",
+      "addedDate": "2026-11-23T06:36:04Z",
+      "year": 2026,
+      "records": 355051,
+      "scale": "~355K records",
+      "exposedFields": [
+        "Email addresses"
+      ],
+      "summary": "In September 2026, UK education software provider Bromcom suffered a data breach involving a legacy single sign-on (SSO) registration system. The incident exposed 355k unique email addresses belonging to staff and pupils",
+      "source": "HIBP",
+      "isIndonesian": false
+    }
+  ],
+  "detectedIndonesianBreaches": [
+    {
+      "id": "hibp-lovora",
+      "platform": "Lovora",
+      "domain": "",
+      "date": "2026-02-25",
+      "addedDate": "2026-03-02T07:23:06Z",
+      "year": 2026,
+      "records": 495556,
+      "scale": "~496K records",
+      "exposedFields": [
+        "Display names",
+        "Email addresses",
+        "Profile photos"
+      ],
+      "summary": "In February 2026, the couples and relationship app Lovora allegedly suffered a data breach that exposed 496k unique email addresses. The data also included users’ display names and profile photos, along with other person",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-mypertamina",
+      "platform": "MyPertamina",
+      "domain": "mypertamina.id",
+      "date": "2022-11-01",
+      "addedDate": "2024-01-27T05:19:27Z",
+      "year": 2022,
+      "records": 5970416,
+      "scale": "~6.0M records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Phone numbers",
+        "Physical addresses"
+      ],
+      "summary": "In November 2022, the Indonesian oil and gas company Pertamina suffered a data breach of their MyPertamina service. The incident exposed 44M records with 6M unique email addresses along with names, dates of birth, gender",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-tokopedia",
+      "platform": "Tokopedia",
+      "domain": "tokopedia.com",
+      "date": "2020-04-17",
+      "addedDate": "2020-05-02T23:45:21Z",
+      "year": 2020,
+      "records": 71443698,
+      "scale": "~71.4M records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Passwords"
+      ],
+      "summary": "In April 2020, Indonesia's largest online store Tokopedia suffered a data breach. The incident resulted in 15M rows of data being posted to a popular hacking forum. An additional 76M rows were later provided to HIBP in J",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-reddoorz",
+      "platform": "RedDoorz",
+      "domain": "reddoorz.com",
+      "date": "2020-09-04",
+      "addedDate": "2022-01-28T03:44:12Z",
+      "year": 2020,
+      "records": 5890277,
+      "scale": "~5.9M records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Occupations",
+        "Passwords"
+      ],
+      "summary": "In September 2020, the hotel management & booking platform RedDoorz suffered a data breach that exposed over 5.8M user accounts. The breached data included names, email addresses, phone numbers, genders, dates of birth a",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-bhinneka",
+      "platform": "Bhinneka",
+      "domain": "bhinneka.com",
+      "date": "2020-01-27",
+      "addedDate": "2022-10-06T05:11:47Z",
+      "year": 2020,
+      "records": 1274340,
+      "scale": "~1.3M records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Passwords",
+        "Phone numbers"
+      ],
+      "summary": "In early 2020, the Indonesian consumer electronics website Bhinneka suffered a data breach that exposed almost 1.3M customer records. The data included email and physical addresses, names, genders, dates of birth, phone ",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-kreditplus",
+      "platform": "Kreditplus",
+      "domain": "kreditplus.com",
+      "date": "2020-06-23",
+      "addedDate": "2020-08-03T03:52:51Z",
+      "year": 2020,
+      "records": 768890,
+      "scale": "~769K records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Employers",
+        "Family structure",
+        "Genders",
+        "Income levels"
+      ],
+      "summary": "In June 2020, the Indonesian credit service Kreditplus suffered a data breach which exposed 896k records containing 769k unique email addresses. The breach exposed extensive personal information including names, family m",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-indihome",
+      "platform": "IndiHome",
+      "domain": "indihome.co.id",
+      "date": "2019-11-01",
+      "addedDate": "2023-11-27T07:02:10Z",
+      "year": 2019,
+      "records": 12629245,
+      "scale": "~12.6M records",
+      "exposedFields": [
+        "Device information",
+        "Email addresses",
+        "Genders",
+        "Geographic locations",
+        "IP addresses",
+        "Names"
+      ],
+      "summary": "In mid-2021, reports emerged of a data breach of Indonesia's telecommunications company, IndiHome. Over 26M rows of data alleged to have been sourced from the company was posted to a popular hacking forum and contained 1",
+      "source": "HIBP",
+      "isIndonesian": true
+    },
+    {
+      "id": "hibp-bukalapak",
+      "platform": "Bukalapak",
+      "domain": "bukalapak.com",
+      "date": "2017-10-23",
+      "addedDate": "2019-04-18T01:57:35Z",
+      "year": 2017,
+      "records": 13369666,
+      "scale": "~13.4M records",
+      "exposedFields": [
+        "Email addresses",
+        "IP addresses",
+        "Names",
+        "Passwords",
+        "Usernames"
+      ],
+      "summary": "In March 2019, the Indonesian e-commerce website Bukalapak discovered a data breach of the organisation's backups dating back to October 2017. The incident exposed approximately 13 million unique email addresses alongsid",
+      "source": "HIBP",
+      "isIndonesian": true
+    }
+  ]
+}
