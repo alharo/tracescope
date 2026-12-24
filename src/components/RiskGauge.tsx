@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Check, Share2, ShieldAlert, ShieldCheck, ShieldHalf } from 'lucide-react';
-import type { PrivacyScoreBreakdown } from '../types';
+import { getCopy } from '../i18n';
+import type { Language, PrivacyScoreBreakdown } from '../types';
 
 interface RiskGaugeProps {
+  lang: Language;
   breakdown: PrivacyScoreBreakdown;
   projectedScore: number;
   targetLabel: string;
@@ -11,6 +13,7 @@ interface RiskGaugeProps {
 }
 
 export function RiskGauge({
+  lang,
   breakdown,
   projectedScore,
   targetLabel,
@@ -18,6 +21,7 @@ export function RiskGauge({
   foundProfiles = 0,
 }: RiskGaugeProps) {
   const [copied, setCopied] = useState(false);
+  const t = getCopy(lang).risk;
 
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
@@ -30,8 +34,7 @@ export function RiskGauge({
         stroke: '#f43f5e',
         text: 'text-rose-400',
         bg: 'bg-rose-500/15 border-rose-500/30',
-        bar: 'bg-rose-500',
-        label: 'Kritis',
+        label: t.levels.critical,
         Icon: ShieldAlert,
       };
     }
@@ -40,8 +43,7 @@ export function RiskGauge({
         stroke: '#f59e0b',
         text: 'text-amber-400',
         bg: 'bg-amber-500/15 border-amber-500/30',
-        bar: 'bg-amber-500',
-        label: 'Tinggi',
+        label: t.levels.high,
         Icon: ShieldAlert,
       };
     }
@@ -50,8 +52,7 @@ export function RiskGauge({
         stroke: '#06b6d4',
         text: 'text-cyan-400',
         bg: 'bg-cyan-500/15 border-cyan-500/30',
-        bar: 'bg-cyan-500',
-        label: 'Sedang',
+        label: t.levels.medium,
         Icon: ShieldHalf,
       };
     }
@@ -59,8 +60,7 @@ export function RiskGauge({
       stroke: '#10b981',
       text: 'text-emerald-400',
       bg: 'bg-emerald-500/15 border-emerald-500/30',
-      bar: 'bg-emerald-500',
-      label: 'Rendah',
+      label: t.levels.low,
       Icon: ShieldCheck,
     };
   };
@@ -71,14 +71,14 @@ export function RiskGauge({
 
   const handleShare = async () => {
     const shareText = [
-      `🛡️ Hasil Cek Privasi Digital saya di TraceScope:`,
-      `• Skor Risiko: ${projectedScore}/100 (${theme.label})`,
-      breachCount > 0 ? `• Kebocoran terdeteksi: ${breachCount} insiden` : `• Kebocoran email: Tidak terdeteksi`,
-      foundProfiles > 0 ? `• Jejak profil publik: ${foundProfiles} platform` : null,
-      ``,
-      `Cek jejak digital & kebocoran datamu secara gratis & aman (zero-storage): https://tracescope.pages.dev`,
+      t.shareHeader,
+      t.shareScore(projectedScore, theme.label),
+      t.shareBreaches(breachCount),
+      foundProfiles > 0 ? t.shareProfiles(foundProfiles) : null,
+      '',
+      t.shareCta,
     ]
-      .filter(Boolean)
+      .filter((line) => line !== null)
       .join('\n');
 
     try {
@@ -94,20 +94,18 @@ export function RiskGauge({
     <div className="glass-panel rounded-2xl p-6 shadow-xl shadow-black/30">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Skor Risiko Privasi
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t.title}</p>
           <p className="text-sm text-slate-300 mt-0.5 font-mono truncate max-w-[260px]">
-            Target: {targetLabel}
+            {t.target} {targetLabel}
           </p>
         </div>
         <button
           onClick={handleShare}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300 transition cursor-pointer"
-          title="Salin ringkasan skor tanpa membocorkan email/nomor HP Anda"
+          title={t.shareTooltip}
         >
           {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
-          {copied ? 'Ringkasan Disalin!' : 'Bagikan Skor (Anonim)'}
+          {copied ? t.copiedBtn : t.shareBtn}
         </button>
       </div>
 
@@ -140,7 +138,7 @@ export function RiskGauge({
               <span className={`text-4xl font-extrabold tracking-tight ${theme.text}`}>
                 {projectedScore}
               </span>
-              <span className="text-[11px] text-slate-400 font-medium">/ 100 Risiko</span>
+              <span className="text-[11px] text-slate-400 font-medium">{t.outOf}</span>
             </div>
           </div>
 
@@ -148,13 +146,11 @@ export function RiskGauge({
             className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${theme.bg} ${theme.text}`}
           >
             <Icon className="w-3.5 h-3.5" />
-            Risiko {theme.label}
+            {t.riskPrefix} {theme.label}
           </div>
 
           {improved > 0 && (
-            <p className="mt-2 text-xs text-emerald-400 font-medium">
-              ↓ Turun {improved} poin dari langkah checklist!
-            </p>
+            <p className="mt-2 text-xs text-emerald-400 font-medium">{t.improved(improved)}</p>
           )}
         </div>
 
@@ -165,7 +161,13 @@ export function RiskGauge({
             {breakdown.pillars.map((pillar) => {
               const pct = Math.min(100, Math.round((pillar.score / pillar.max) * 100));
               const barColor =
-                pct >= 75 ? 'bg-rose-500' : pct >= 45 ? 'bg-amber-500' : pct >= 25 ? 'bg-cyan-500' : 'bg-emerald-500';
+                pct >= 75
+                  ? 'bg-rose-500'
+                  : pct >= 45
+                  ? 'bg-amber-500'
+                  : pct >= 25
+                  ? 'bg-cyan-500'
+                  : 'bg-emerald-500';
               return (
                 <div key={pillar.label}>
                   <div className="flex justify-between text-xs mb-1">

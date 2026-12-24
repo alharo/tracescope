@@ -1,25 +1,36 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, Database, Search, Shield } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Database, Globe2, Search, Shield } from 'lucide-react';
+import { GLOBAL_BREACH_CATALOG } from '../data/globalBreaches';
 import { INDONESIAN_BREACH_CATALOG } from '../data/idBreaches';
-import type { IndonesianBreachRecord } from '../types';
+import { getCopy } from '../i18n';
+import type { BreachCatalogRecord, Language } from '../types';
 
-const SECTORS = [
-  'Semua',
-  'E-Commerce',
-  'Pemerintahan & Publik',
-  'Telekomunikasi',
-  'Fintech & Perbankan',
-  'Hospitality',
-] as const;
+interface BreachCatalogProps {
+  lang: Language;
+}
 
-export function IndonesianBreachCatalog() {
+export function IndonesianBreachCatalog({ lang }: BreachCatalogProps) {
+  const t = getCopy(lang).catalog;
+  const dataset = lang === 'en' ? GLOBAL_BREACH_CATALOG : INDONESIAN_BREACH_CATALOG;
+
+  const sectors = useMemo(() => {
+    const unique = Array.from(new Set(dataset.map((item) => item.sector)));
+    return [t.allSector, ...unique];
+  }, [dataset, t.allSector]);
+
   const [search, setSearch] = useState('');
-  const [sector, setSector] = useState<(typeof SECTORS)[number]>('Semua');
+  const [sector, setSector] = useState<string>(t.allSector);
+
+  // Reset active sector pill when language switches
+  useEffect(() => {
+    setSector(t.allSector);
+    setSearch('');
+  }, [lang, t.allSector]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return INDONESIAN_BREACH_CATALOG.filter((item) => {
-      if (sector !== 'Semua' && item.sector !== sector) return false;
+    return dataset.filter((item) => {
+      if (sector !== t.allSector && item.sector !== sector) return false;
       if (!q) return true;
       return (
         item.platform.toLowerCase().includes(q) ||
@@ -28,9 +39,9 @@ export function IndonesianBreachCatalog() {
         String(item.year).includes(q)
       );
     });
-  }, [search, sector]);
+  }, [dataset, search, sector, t.allSector]);
 
-  const badgeClass = (sev: IndonesianBreachRecord['severity']) => {
+  const badgeClass = (sev: BreachCatalogRecord['severity']) => {
     if (sev === 'kritis') return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
     if (sev === 'tinggi') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
     return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
@@ -41,16 +52,13 @@ export function IndonesianBreachCatalog() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">
-            <Database className="w-3.5 h-3.5" />
-            Intelijen Regional Indonesia
+            {lang === 'en' ? <Globe2 className="w-3.5 h-3.5" /> : <Database className="w-3.5 h-3.5" />}
+            {t.eyebrow}
           </div>
           <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-            Katalog Insiden Kebocoran Data di Indonesia
+            {t.title}
           </h2>
-          <p className="text-sm text-slate-400 mt-1.5 max-w-2xl">
-            Referensi insiden kebocoran data publik besar yang memengaruhi pengguna internet Indonesia,
-            jenis data yang terekspos, dan langkah mitigasi spesifik lokal.
-          </p>
+          <p className="text-sm text-slate-400 mt-1.5 max-w-2xl">{t.subtitle}</p>
         </div>
 
         <div className="relative w-full md:w-72">
@@ -59,14 +67,14 @@ export function IndonesianBreachCatalog() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari platform, NIK, tahun..."
+            placeholder={t.searchPlaceholder}
             className="w-full rounded-xl border border-slate-800 bg-slate-900/80 pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500/60 focus:outline-none"
           />
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
-        {SECTORS.map((s) => (
+        {sectors.map((s) => (
           <button
             key={s}
             type="button"
@@ -101,13 +109,13 @@ export function IndonesianBreachCatalog() {
                     item.severity
                   )}`}
                 >
-                  {item.severity}
+                  {t.severities[item.severity]}
                 </span>
               </div>
 
               <div className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg mb-3">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                Skala: {item.scale}
+                {t.scaleLabel} {item.scale}
               </div>
 
               <p className="text-xs text-slate-300 leading-relaxed mb-3">{item.summary}</p>
@@ -136,7 +144,7 @@ export function IndonesianBreachCatalog() {
 
       {filtered.length === 0 && (
         <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">
-          Tidak ada insiden yang cocok dengan pencarian &ldquo;{search}&rdquo;.
+          {t.empty(search)}
         </div>
       )}
     </section>

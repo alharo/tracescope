@@ -1,3 +1,4 @@
+export type Language = 'id' | 'en';
 export type ScanMode = 'email' | 'username' | 'phone' | 'password';
 
 export interface BreachItem {
@@ -61,15 +62,16 @@ export interface PhoneCarrierInfo {
   masked: string;
   prefix: string;
   carrier: string;
-  isValidIndonesian: boolean;
+  isValid: boolean;
+  regionLabel: string;
   riskNotes: string[];
 }
 
-export interface IndonesianBreachRecord {
+export interface BreachCatalogRecord {
   id: string;
   platform: string;
   year: number;
-  sector: 'E-Commerce' | 'Pemerintahan & Publik' | 'Telekomunikasi' | 'Fintech & Perbankan' | 'Hospitality';
+  sector: string;
   scale: string;
   severity: 'kritis' | 'tinggi' | 'sedang';
   exposedFields: string[];
@@ -81,7 +83,7 @@ export interface IndonesianBreachRecord {
 
 export interface PrivacyScoreBreakdown {
   score: number; // 0 = safest, 100 = highest risk
-  level: 'Rendah' | 'Sedang' | 'Tinggi' | 'Kritis';
+  levelKey: 'low' | 'medium' | 'high' | 'critical';
   summary: string;
   pillars: {
     label: string;

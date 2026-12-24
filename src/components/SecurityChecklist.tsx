@@ -1,13 +1,22 @@
 import { CheckCircle2, Circle, ExternalLink, ShieldCheck } from 'lucide-react';
-import type { ChecklistAction } from '../types';
+import { getCopy } from '../i18n';
+import type { ChecklistAction, Language } from '../types';
 
 interface SecurityChecklistProps {
+  lang: Language;
   actions: ChecklistAction[];
   completedIds: string[];
   onToggle: (id: string) => void;
 }
 
-export function SecurityChecklist({ actions, completedIds, onToggle }: SecurityChecklistProps) {
+export function SecurityChecklist({
+  lang,
+  actions,
+  completedIds,
+  onToggle,
+}: SecurityChecklistProps) {
+  const t = getCopy(lang).checklist;
+
   const priorityStyle = (p: ChecklistAction['priority']) => {
     if (p === 'kritis') return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
     if (p === 'tinggi') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
@@ -22,14 +31,12 @@ export function SecurityChecklist({ actions, completedIds, onToggle }: SecurityC
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Panduan &amp; Checklist Pengamanan</h3>
-            <p className="text-xs text-slate-400">
-              Centang langkah yang sudah Anda lakukan untuk melihat penurunan skor risiko secara langsung.
-            </p>
+            <h3 className="text-base font-bold text-white">{t.title}</h3>
+            <p className="text-xs text-slate-400">{t.subtitle}</p>
           </div>
         </div>
         <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">
-          {completedIds.length}/{actions.length} selesai
+          {completedIds.length}/{actions.length} {t.doneSuffix}
         </span>
       </div>
 
@@ -49,7 +56,7 @@ export function SecurityChecklist({ actions, completedIds, onToggle }: SecurityC
               <div className="flex items-start gap-3">
                 <button
                   type="button"
-                  aria-label={`Tandai ${action.title}`}
+                  aria-label={action.title}
                   className="mt-0.5 shrink-0 text-slate-400 group-hover:text-emerald-400 transition"
                 >
                   {done ? (
@@ -72,13 +79,15 @@ export function SecurityChecklist({ actions, completedIds, onToggle }: SecurityC
                         action.priority
                       )}`}
                     >
-                      {action.priority}
+                      {t.priorities[action.priority]}
                     </span>
                     <span className="text-[11px] font-mono text-emerald-400 ml-auto">
-                      -{action.impactPoints} risiko
+                      {t.riskReduction(action.impactPoints)}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{action.description}</p>
+                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    {action.description}
+                  </p>
                   {action.link && (
                     <a
                       href={action.link.url}

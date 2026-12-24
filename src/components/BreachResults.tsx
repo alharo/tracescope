@@ -7,16 +7,26 @@ import {
   ShieldAlert,
   Smartphone,
 } from 'lucide-react';
+import { GLOBAL_BREACH_CATALOG } from '../data/globalBreaches';
 import { INDONESIAN_BREACH_CATALOG } from '../data/idBreaches';
-import type { EmailBreachResponse, PasswordCheckResult, PhoneCarrierInfo } from '../types';
+import { getCopy } from '../i18n';
+import type { EmailBreachResponse, Language, PasswordCheckResult, PhoneCarrierInfo } from '../types';
 
 interface BreachResultsProps {
+  lang: Language;
   emailResult?: EmailBreachResponse | null;
   phoneInfo?: PhoneCarrierInfo | null;
   passwordResult?: PasswordCheckResult | null;
 }
 
-export function BreachResults({ emailResult, phoneInfo, passwordResult }: BreachResultsProps) {
+export function BreachResults({
+  lang,
+  emailResult,
+  phoneInfo,
+  passwordResult,
+}: BreachResultsProps) {
+  const t = getCopy(lang).breach;
+
   if (passwordResult) {
     return (
       <div className="glass-panel rounded-2xl p-6 shadow-xl shadow-black/30">
@@ -32,18 +42,14 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
           </div>
           <div className="flex-1">
             <h3 className="text-base font-bold text-white">
-              {passwordResult.leaked
-                ? `Password Ditemukan Bocor ${passwordResult.count.toLocaleString('id-ID')} Kali!`
-                : 'Password Tidak Ditemukan di Database Kebocoran Publik'}
+              {passwordResult.leaked ? t.pwdLeaked(passwordResult.count) : t.pwdSafe}
             </h3>
             <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
-              {passwordResult.leaked
-                ? 'Kata sandi ini pernah muncul di kumpulan kebocoran data publik (Have I Been Pwned). Jangan gunakan sandi ini di akun mana pun — segera ganti dengan sandi unik menggunakan password manager.'
-                : 'Kata sandi ini tidak tercatat dalam daftar Pwned Passwords. Tetap pastikan sandi Anda panjang (12+ karakter), unik untuk setiap layanan, dan dilengkapi 2FA.'}
+              {passwordResult.leaked ? t.pwdLeakedDesc : t.pwdSafeDesc}
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900/80 border border-slate-800 px-3 py-1.5 text-[11px] font-mono text-slate-400">
               <Lock className="w-3.5 h-3.5 text-emerald-400" />
-              k-Anonymity aktif: hanya prefix SHA-1 ({passwordResult.prefix}) yang dikirim ke {passwordResult.source}.
+              {t.kAnonNote(passwordResult.prefix, passwordResult.source)}
             </div>
           </div>
         </div>
@@ -52,7 +58,9 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
   }
 
   if (phoneInfo) {
-    const relatedIdBreaches = INDONESIAN_BREACH_CATALOG.filter((b) => b.affectsPhone);
+    const catalog = lang === 'en' ? GLOBAL_BREACH_CATALOG : INDONESIAN_BREACH_CATALOG;
+    const relatedBreaches = catalog.filter((b) => b.affectsPhone);
+
     return (
       <div className="glass-panel rounded-2xl p-6 shadow-xl shadow-black/30 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -61,31 +69,29 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
-                Analisis Eksposur Nomor HP Indonesia
-              </h3>
+              <h3 className="text-base font-bold text-white">{t.phoneTitle}</h3>
               <p className="text-xs text-slate-400 mt-0.5 font-mono">
-                {phoneInfo.masked} • Operator: <span className="text-slate-200">{phoneInfo.carrier}</span> (Prefix{' '}
-                {phoneInfo.prefix})
+                {phoneInfo.masked} • {t.phoneCarrier}{' '}
+                <span className="text-slate-200">{phoneInfo.carrier}</span> (Prefix {phoneInfo.prefix})
               </p>
             </div>
           </div>
 
           <span
             className={`text-xs font-semibold px-3 py-1 rounded-full border ${
-              phoneInfo.isValidIndonesian
+              phoneInfo.isValid
                 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
                 : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
             }`}
           >
-            {phoneInfo.isValidIndonesian ? 'Format Seluler ID Valid' : 'Format Tidak Dikenal'}
+            {phoneInfo.isValid ? t.phoneValid : t.phoneInvalid}
           </span>
         </div>
 
         <div className="rounded-xl border border-amber-500/25 bg-amber-950/15 p-4 space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
             <AlertTriangle className="w-4 h-4" />
-            Transparansi Privasi &amp; Risiko Regional
+            {t.phoneTransparency}
           </div>
           <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed">
             {phoneInfo.riskNotes.map((note, idx) => (
@@ -96,16 +102,18 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
 
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-            Insiden Besar di Indonesia yang Mengekspos Nomor HP ({relatedIdBreaches.length} Insiden)
+            {t.phoneRelatedTitle(relatedBreaches.length)}
           </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {relatedIdBreaches.slice(0, 6).map((b) => (
+            {relatedBreaches.slice(0, 6).map((b) => (
               <div key={b.id} className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-bold text-slate-100">{b.platform}</span>
                   <span className="text-xs font-mono text-amber-300">{b.year}</span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">{b.scale} • {b.exposedFields.join(', ')}</p>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {b.scale} • {b.exposedFields.join(', ')}
+                </p>
               </div>
             ))}
           </div>
@@ -136,13 +144,13 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
           <div>
             <h3 className="text-base font-bold text-white">
               {emailResult.sourceStatus !== 'live'
-                ? 'Pemeriksaan Kebocoran Sementara Terkendala'
+                ? t.emailUnavailable
                 : emailResult.found
-                ? `Ditemukan ${emailResult.breachCount} Insiden Kebocoran Data!`
-                : 'Tidak Ditemukan Kebocoran Data Publik'}
+                ? t.emailFound(emailResult.breachCount)
+                : t.emailClean}
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Sumber: {emailResult.source} • {emailResult.privacyNotice}
+              {t.emailSource} {emailResult.source} • {t.emailPrivacyNote}
             </p>
           </div>
         </div>
@@ -163,7 +171,7 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
       {emailResult.exposedCategories.length > 0 && (
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Kategori Data yang Terekspos
+            {t.exposedCats}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {emailResult.exposedCategories.map((cat) => (
@@ -189,9 +197,9 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
                   <h4 className="text-sm font-bold text-white">{b.name}</h4>
-                  {b.isIndonesian && (
+                  {lang === 'id' && b.isIndonesian && (
                     <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300">
-                      Platform Indonesia / Regional
+                      {t.indonesianBadge}
                     </span>
                   )}
                 </div>
@@ -215,7 +223,7 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
                 ))}
                 {b.records > 0 && (
                   <span className="ml-auto text-[11px] font-mono text-slate-400">
-                    {b.records.toLocaleString('id-ID')} akun terdampak
+                    {t.affectedAccounts(b.records)}
                   </span>
                 )}
               </div>
@@ -225,9 +233,7 @@ export function BreachResults({ emailResult, phoneInfo, passwordResult }: Breach
       ) : (
         emailResult.sourceStatus === 'live' && (
           <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/15 p-4 text-xs text-emerald-200 leading-relaxed">
-            Kabar baik! Alamat email ini tidak terdeteksi di indeks kebocoran publik XposedOrNot.
-            Meski demikian, tetap periksa insiden regional Indonesia di katalog bawah (seperti BPJS/SIM/e-commerce)
-            dan aktifkan 2FA pada seluruh akun penting Anda.
+            {t.emailCleanDesc}
           </div>
         )
       )}

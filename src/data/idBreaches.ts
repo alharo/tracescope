@@ -1,7 +1,8 @@
 import type {
+  BreachCatalogRecord,
   ChecklistAction,
   EmailBreachResponse,
-  IndonesianBreachRecord,
+  Language,
   PasswordCheckResult,
   PhoneCarrierInfo,
   PrivacyScoreBreakdown,
@@ -9,7 +10,7 @@ import type {
 } from '../types';
 import { maskIdentifier, normalizeIndonesianPhone } from '../utils/crypto';
 
-export const INDONESIAN_BREACH_CATALOG: IndonesianBreachRecord[] = [
+export const INDONESIAN_BREACH_CATALOG: BreachCatalogRecord[] = [
   {
     id: 'bpjs-2021',
     platform: 'BPJS Kesehatan',
@@ -192,7 +193,7 @@ export const INDONESIAN_BREACH_CATALOG: IndonesianBreachRecord[] = [
   },
 ];
 
-const CARRIER_PREFIXES: { prefixes: string[]; carrier: string }[] = [
+const ID_CARRIER_PREFIXES: { prefixes: string[]; carrier: string }[] = [
   { prefixes: ['0811', '0812', '0813', '0821', '0822', '0823', '0852', '0853'], carrier: 'Telkomsel' },
   { prefixes: ['0851'], carrier: 'Telkomsel / By.U' },
   { prefixes: ['0814', '0815', '0816', '0855', '0856', '0857', '0858'], carrier: 'Indosat Ooredoo Hutchison (IM3)' },
@@ -202,34 +203,79 @@ const CARRIER_PREFIXES: { prefixes: string[]; carrier: string }[] = [
   { prefixes: ['0881', '0882', '0883', '0884', '0885', '0886', '0887', '0888', '0889'], carrier: 'Smartfren' },
 ];
 
-export function analyzeIndonesianPhone(raw: string): PhoneCarrierInfo {
+const GLOBAL_COUNTRY_CODES: { code: string; region: string }[] = [
+  { code: '+1', region: 'United States / Canada (+1)' },
+  { code: '+44', region: 'United Kingdom (+44)' },
+  { code: '+62', region: 'Indonesia (+62)' },
+  { code: '+65', region: 'Singapore (+65)' },
+  { code: '+60', region: 'Malaysia (+60)' },
+  { code: '+61', region: 'Australia (+61)' },
+  { code: '+81', region: 'Japan (+81)' },
+  { code: '+82', region: 'South Korea (+82)' },
+  { code: '+91', region: 'India (+91)' },
+  { code: '+49', region: 'Germany (+49)' },
+  { code: '+33', region: 'France (+33)' },
+  { code: '+31', region: 'Netherlands (+31)' },
+];
+
+export function analyzePhone(raw: string, lang: Language): PhoneCarrierInfo {
+  if (lang === 'en') {
+    const cleaned = raw.trim();
+    const digits = cleaned.replace(/\D/g, '');
+    const withPlus = cleaned.startsWith('+') ? `+${digits}` : `+${digits}`;
+    const matched = GLOBAL_COUNTRY_CODES.find((c) => withPlus.startsWith(c.code));
+    const isValid = digits.length >= 8 && digits.length <= 15;
+    const masked =
+      digits.length >= 7 ? `+${digits.slice(0, 3)}-****-${digits.slice(-3)}` : cleaned;
+
+    return {
+      normalized: withPlus,
+      masked,
+      prefix: matched ? matched.code : `+${digits.slice(0, 2)}`,
+      carrier: matched ? matched.region : isValid ? 'International Mobile Number' : 'Unrecognized Number',
+      isValid,
+      regionLabel: matched ? matched.region : 'Global',
+      riskNotes: [
+        'For privacy and legal compliance (GDPR / CCPA), TraceScope never stores or distributes raw leaked phone number databases.',
+        'Mobile numbers active prior to 2021 have high global exposure probability due to landmark leaks like Facebook (533M), LinkedIn (700M), and data broker scrapes.',
+        'Phone numbers are prime vectors for smishing (SMS phishing), WhatsApp/Telegram impersonation, and SIM-swap attacks targeting SMS 2FA codes.',
+      ],
+    };
+  }
+
   const normalized = normalizeIndonesianPhone(raw);
   const prefix = normalized.slice(0, 4);
-  const match = CARRIER_PREFIXES.find((c) => c.prefixes.includes(prefix));
-  const isValidIndonesian = /^08[1-9][0-9]{7,11}$/.test(normalized);
-
-  const riskNotes: string[] = [
-    'Demi kepatuhan hukum & privasi (UU PDP), TraceScope tidak menyimpan atau memperdagangkan database mentah nomor HP bocor.',
-    'Nomor seluler Indonesia yang aktif sebelum 2022 memiliki probabilitas paparan tinggi akibat insiden kebocoran massal registrasi SIM Card, BPJS Kesehatan, dan e-commerce besar.',
-    'Nomor HP adalah target utama penipuan WhatsApp (file .APK palsu), phising SMS, dan percobaan SIM Swap untuk mengambil alih kode OTP.',
-  ];
+  const match = ID_CARRIER_PREFIXES.find((c) => c.prefixes.includes(prefix));
+  const isValid = /^08[1-9][0-9]{7,11}$/.test(normalized);
 
   return {
     normalized,
     masked: maskIdentifier(normalized, 'phone'),
     prefix,
-    carrier: match ? match.carrier : isValidIndonesian ? 'Operator Seluler Indonesia' : 'Format Non-Seluler / Tidak Dikenal',
-    isValidIndonesian,
-    riskNotes,
+    carrier: match
+      ? match.carrier
+      : isValid
+      ? 'Operator Seluler Indonesia'
+      : 'Format Non-Seluler / Tidak Dikenal',
+    isValid,
+    regionLabel: 'Indonesia',
+    riskNotes: [
+      'Demi kepatuhan hukum & privasi (UU PDP), TraceScope tidak menyimpan atau memperdagangkan database mentah nomor HP bocor.',
+      'Nomor seluler Indonesia yang aktif sebelum 2022 memiliki probabilitas paparan tinggi akibat insiden kebocoran massal registrasi SIM Card, BPJS Kesehatan, dan e-commerce besar.',
+      'Nomor HP adalah target utama penipuan WhatsApp (file .APK palsu), phising SMS, dan percobaan SIM Swap untuk mengambil alih kode OTP.',
+    ],
   };
 }
 
-export function calculatePrivacyScore(params: {
-  emailResult?: EmailBreachResponse | null;
-  usernameResult?: UsernameScanResponse | null;
-  phoneInfo?: PhoneCarrierInfo | null;
-  passwordResult?: PasswordCheckResult | null;
-}): PrivacyScoreBreakdown {
+export function calculatePrivacyScore(
+  params: {
+    emailResult?: EmailBreachResponse | null;
+    usernameResult?: UsernameScanResponse | null;
+    phoneInfo?: PhoneCarrierInfo | null;
+    passwordResult?: PasswordCheckResult | null;
+  },
+  lang: Language
+): PrivacyScoreBreakdown {
   const { emailResult, usernameResult, phoneInfo, passwordResult } = params;
 
   let breachScore = 0;
@@ -237,22 +283,20 @@ export function calculatePrivacyScore(params: {
   let credentialScore = 0;
   let socialEngScore = 0;
 
-  // 1. Breach exposure (max 35)
   if (emailResult) {
     if (emailResult.breachCount > 0) {
       breachScore = Math.min(35, 12 + emailResult.breachCount * 5);
       const hasIndonesian = emailResult.breaches.some((b) => b.isIndonesian);
-      if (hasIndonesian) breachScore = Math.min(35, breachScore + 6);
+      if (lang === 'id' && hasIndonesian) breachScore = Math.min(35, breachScore + 6);
     } else if (emailResult.sourceStatus === 'live') {
       breachScore = 4;
     } else {
       breachScore = 10;
     }
   } else if (phoneInfo) {
-    breachScore = phoneInfo.isValidIndonesian ? 22 : 10;
+    breachScore = phoneInfo.isValid ? 22 : 10;
   }
 
-  // 2. Public digital footprint (max 25)
   if (usernameResult) {
     const found = usernameResult.foundCount;
     const highExposure = usernameResult.results.filter(
@@ -263,7 +307,6 @@ export function calculatePrivacyScore(params: {
     footprintScore = emailResult.breachCount > 0 ? 10 : 5;
   }
 
-  // 3. Credential exposure (max 25)
   if (passwordResult) {
     credentialScore = passwordResult.leaked ? 25 : 2;
   } else if (emailResult) {
@@ -279,7 +322,6 @@ export function calculatePrivacyScore(params: {
     credentialScore = 12;
   }
 
-  // 4. Social engineering / phishing surface (max 15)
   if (emailResult && emailResult.breachCount > 0) {
     const cats = emailResult.exposedCategories.join(' ').toLowerCase();
     socialEngScore = 6;
@@ -294,45 +336,137 @@ export function calculatePrivacyScore(params: {
     socialEngScore = 4;
   }
 
-  const total = Math.min(100, Math.max(5, breachScore + footprintScore + credentialScore + socialEngScore));
+  const total = Math.min(
+    100,
+    Math.max(5, breachScore + footprintScore + credentialScore + socialEngScore)
+  );
 
-  let level: PrivacyScoreBreakdown['level'] = 'Rendah';
-  let summary = 'Paparan digital Anda tergolong rendah. Tetap pertahankan kebiasaan keamanan seperti 2FA dan sandi unik.';
-  if (total >= 75) {
-    level = 'Kritis';
-    summary =
-      'Eksposur identitas Anda tinggi. Segera ganti kata sandi yang pernah bocor, aktifkan 2FA berbasis aplikasi, dan audit akun lama.';
-  } else if (total >= 50) {
-    level = 'Tinggi';
-    summary =
-      'Ditemukan beberapa titik kebocoran atau jejak publik yang memudahkan profiling/phishing. Ikuti checklist pengamanan di bawah.';
-  } else if (total >= 28) {
-    level = 'Sedang';
-    summary =
-      'Ada sebagian jejak digital yang terlihat secara publik. Anda dapat menekan risiko dengan mudah dalam 10 menit.';
-  }
+  let levelKey: PrivacyScoreBreakdown['levelKey'] = 'low';
+  if (total >= 75) levelKey = 'critical';
+  else if (total >= 50) levelKey = 'high';
+  else if (total >= 28) levelKey = 'medium';
+
+  const summaries: Record<Language, Record<PrivacyScoreBreakdown['levelKey'], string>> = {
+    id: {
+      critical:
+        'Eksposur identitas Anda tinggi. Segera ganti kata sandi yang pernah bocor, aktifkan 2FA berbasis aplikasi, dan audit akun lama.',
+      high: 'Ditemukan beberapa titik kebocoran atau jejak publik yang memudahkan profiling/phishing. Ikuti checklist pengamanan di bawah.',
+      medium:
+        'Ada sebagian jejak digital yang terlihat secara publik. Anda dapat menekan risiko dengan mudah dalam 10 menit.',
+      low: 'Paparan digital Anda tergolong rendah. Tetap pertahankan kebiasaan keamanan seperti 2FA dan sandi unik.',
+    },
+    en: {
+      critical:
+        'Your identity exposure is critical. Immediately rotate compromised passwords, enable app-based 2FA/Passkeys, and audit legacy accounts.',
+      high: 'Multiple breach vectors or public profiles were detected, increasing profiling and phishing risk. Follow the hardening checklist below.',
+      medium:
+        'Some of your digital footprint is publicly visible. You can meaningfully reduce your risk in under 10 minutes.',
+      low: 'Your public exposure is low. Keep maintaining strong security hygiene with unique passwords and 2FA.',
+    },
+  };
+
+  const pillarLabels =
+    lang === 'en'
+      ? ['Data Breaches', 'Public Footprint', 'Credential Risk', 'Phishing Surface']
+      : ['Kebocoran Data', 'Jejak Publik', 'Risiko Kredensial', 'Target Phishing'];
 
   return {
     score: total,
-    level,
-    summary,
+    levelKey,
+    summary: summaries[lang][levelKey],
     pillars: [
-      { label: 'Kebocoran Data', score: breachScore, max: 35 },
-      { label: 'Jejak Publik', score: footprintScore, max: 25 },
-      { label: 'Risiko Kredensial', score: credentialScore, max: 25 },
-      { label: 'Target Phishing', score: socialEngScore, max: 15 },
+      { label: pillarLabels[0], score: breachScore, max: 35 },
+      { label: pillarLabels[1], score: footprintScore, max: 25 },
+      { label: pillarLabels[2], score: credentialScore, max: 25 },
+      { label: pillarLabels[3], score: socialEngScore, max: 15 },
     ],
   };
 }
 
-export function generateActionChecklist(params: {
-  emailResult?: EmailBreachResponse | null;
-  usernameResult?: UsernameScanResponse | null;
-  phoneInfo?: PhoneCarrierInfo | null;
-  passwordResult?: PasswordCheckResult | null;
-}): ChecklistAction[] {
+export function generateActionChecklist(
+  params: {
+    emailResult?: EmailBreachResponse | null;
+    usernameResult?: UsernameScanResponse | null;
+    phoneInfo?: PhoneCarrierInfo | null;
+    passwordResult?: PasswordCheckResult | null;
+  },
+  lang: Language
+): ChecklistAction[] {
   const actions: ChecklistAction[] = [];
 
+  if (lang === 'en') {
+    if (params.passwordResult?.leaked || (params.emailResult && params.emailResult.breachCount > 0)) {
+      actions.push({
+        id: 'rotate-passwords',
+        title: 'Rotate Compromised Passwords & Use a Password Manager',
+        description:
+          'Never reuse passwords across sites. Use Bitwarden, 1Password, or Proton Pass to generate unique 16+ character passwords.',
+        priority: 'kritis',
+        impactPoints: 22,
+        category: 'Credentials',
+        link: { label: 'Try Bitwarden Free', url: 'https://bitwarden.com' },
+      });
+    }
+
+    actions.push({
+      id: 'enable-2fa',
+      title: 'Enable App-Based 2FA or Passkeys (Avoid SMS 2FA)',
+      description:
+        'Use an authenticator app (Ente Auth, Google Authenticator, 1Password) or hardware Passkeys on your primary email, banking, and social accounts.',
+      priority: 'kritis',
+      impactPoints: 18,
+      category: 'Authentication',
+    });
+
+    if (params.usernameResult && params.usernameResult.foundCount > 0) {
+      actions.push({
+        id: 'cleanup-old-accounts',
+        title: `Audit & Delete ${params.usernameResult.foundCount} Unused Public Accounts`,
+        description:
+          'Reusing the same handle across platforms makes identity correlation and doxing trivial. Delete dormant accounts or randomize handles.',
+        priority: 'tinggi',
+        impactPoints: 14,
+        category: 'Digital Footprint',
+        link: { label: 'Account Deletion Directory (JustDeleteMe)', url: 'https://justdeleteme.xyz' },
+      });
+    }
+
+    if (params.phoneInfo || (params.emailResult && params.emailResult.breachCount > 0)) {
+      actions.push({
+        id: 'sim-pin-wa',
+        title: 'Set a Carrier Port-Out PIN & SIM Lock',
+        description:
+          'Contact your mobile carrier to enable a port-out PIN / Number Lock to stop SIM-swap hijackers from intercepting your calls and texts.',
+        priority: 'tinggi',
+        impactPoints: 12,
+        category: 'Mobile Security',
+      });
+    }
+
+    actions.push({
+      id: 'credit-freeze',
+      title: 'Freeze Your Credit Reports & Monitor Identity Theft',
+      description:
+        'If your national ID, SSN, or home address was exposed in a major breach, placing a free credit freeze prevents unauthorized loans or credit lines.',
+      priority: 'sedang',
+      impactPoints: 10,
+      category: 'Identity Protection',
+    });
+
+    actions.push({
+      id: 'email-alias',
+      title: 'Use Masked Email Aliases for New Sign-Ups',
+      description:
+        'Isolate your primary banking email from shopping and forum accounts using Hide My Email, SimpleLogin, or Firefox Relay.',
+      priority: 'sedang',
+      impactPoints: 8,
+      category: 'Email Privacy',
+    });
+
+    return actions;
+  }
+
+  // Indonesian checklist
   if (params.passwordResult?.leaked || (params.emailResult && params.emailResult.breachCount > 0)) {
     actions.push({
       id: 'rotate-passwords',

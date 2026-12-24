@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Fingerprint,
+  Globe,
   KeyRound,
   Loader2,
   Lock,
@@ -22,12 +23,14 @@ import { RiskGauge } from './components/RiskGauge';
 import { SecurityChecklist } from './components/SecurityChecklist';
 import { UsernameResults } from './components/UsernameResults';
 import {
-  analyzeIndonesianPhone,
+  analyzePhone,
   calculatePrivacyScore,
   generateActionChecklist,
 } from './data/idBreaches';
+import { getCopy } from './i18n';
 import type {
   EmailBreachResponse,
+  Language,
   PasswordCheckResult,
   PhoneCarrierInfo,
   ScanMode,
@@ -40,34 +43,27 @@ import {
   sha256Hex,
 } from './utils/crypto';
 
-const MODES: { id: ScanMode; label: string; placeholder: string; icon: typeof Mail }[] = [
-  {
-    id: 'email',
-    label: 'Email',
-    placeholder: 'nama@email.com',
-    icon: Mail,
-  },
-  {
-    id: 'username',
-    label: 'Username',
-    placeholder: 'contoh: budisantoso atau torvalds',
-    icon: AtSign,
-  },
-  {
-    id: 'phone',
-    label: 'Nomor HP (ID)',
-    placeholder: 'contoh: 0812-3456-7890 atau +62812...',
-    icon: Smartphone,
-  },
-  {
-    id: 'password',
-    label: 'Cek Password',
-    placeholder: 'Masukkan sandi (hanya 5 char hash dikirim)',
-    icon: KeyRound,
-  },
-];
+const MODE_ICONS: Record<ScanMode, typeof Mail> = {
+  email: Mail,
+  username: AtSign,
+  phone: Smartphone,
+  password: KeyRound,
+};
+
+const MODE_IDS: ScanMode[] = ['email', 'username', 'phone', 'password'];
 
 export default function App() {
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('tracescope_lang');
+      return saved === 'en' ? 'en' : 'id';
+    } catch {
+      return 'id';
+    }
+  });
+
+  const t = getCopy(lang);
+
   const [mode, setMode] = useState<ScanMode>('email');
   const [query, setQuery] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -78,11 +74,25 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [lastTargetLabel, setLastTargetLabel] = useState('');
+  const [lastPhoneRaw, setLastPhoneRaw] = useState<string | null>(null);
   const [emailResult, setEmailResult] = useState<EmailBreachResponse | null>(null);
   const [usernameResult, setUsernameResult] = useState<UsernameScanResponse | null>(null);
   const [phoneInfo, setPhoneInfo] = useState<PhoneCarrierInfo | null>(null);
   const [passwordResult, setPasswordResult] = useState<PasswordCheckResult | null>(null);
   const [completedChecklist, setCompletedChecklist] = useState<string[]>([]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+    try {
+      localStorage.setItem('tracescope_lang', lang);
+    } catch {
+      // ignore storage restrictions
+    }
+    if (lastPhoneRaw) {
+      setPhoneInfo(analyzePhone(lastPhoneRaw, lang));
+    }
+  }, [lang, t.pageTitle, lastPhoneRaw]);
 
   // Live client-side SHA-256 preview as user types
   useEffect(() => {
@@ -104,23 +114,29 @@ export default function App() {
 
   const scoreBreakdown = useMemo(() => {
     if (!hasResults) return null;
-    return calculatePrivacyScore({
-      emailResult,
-      usernameResult,
-      phoneInfo,
-      passwordResult,
-    });
-  }, [hasResults, emailResult, usernameResult, phoneInfo, passwordResult]);
+    return calculatePrivacyScore(
+      {
+        emailResult,
+        usernameResult,
+        phoneInfo,
+        passwordResult,
+      },
+      lang
+    );
+  }, [hasResults, emailResult, usernameResult, phoneInfo, passwordResult, lang]);
 
   const checklistActions = useMemo(() => {
     if (!hasResults) return [];
-    return generateActionChecklist({
-      emailResult,
-      usernameResult,
-      phoneInfo,
-      passwordResult,
-    });
-  }, [hasResults, emailResult, usernameResult, phoneInfo, passwordResult]);
+    return generateActionChecklist(
+      {
+        emailResult,
+        usernameResult,
+        phoneInfo,
+        passwordResult,
+      },
+      lang
+    );
+  }, [hasResults, emailResult, usernameResult, phoneInfo, passwordResult, lang]);
 
   const projectedScore = useMemo(() => {
     if (!scoreBreakdown) return 0;
@@ -134,6 +150,7 @@ export default function App() {
     setEmailResult(null);
     setUsernameResult(null);
     setPhoneInfo(null);
+    setLastPhoneRaw(null);
     setPasswordResult(null);
     setCompletedChecklist([]);
     setError(null);
@@ -144,7 +161,7 @@ export default function App() {
     const activeQuery = (overrideQuery ?? query).trim();
 
     if (!activeQuery) {
-      setError('Masukkan data yang ingin diperiksa terlebih dahulu.');
+      setError(t.errors.empty);
       return;
     }
 
@@ -155,7 +172,7 @@ export default function App() {
     try {
       if (activeMode === 'email') {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(activeQuery)) {
-          throw new Error('Format alamat email tidak valid. Contoh: nama@domain.com');
+          throw new Error(t.errors.invalidEmail);
         }
 
         const handle = alsoScanHandle ? extractUsernameFromEmail(activeQuery) : null;
@@ -165,12 +182,11 @@ export default function App() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ type: 'email', email: activeQuery }),
-          })
-            .then(async (res) => {
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.error || 'Gagal memeriksa kebocoran email.');
-              setEmailResult(data as EmailBreachResponse);
-            }),
+          }).then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || t.errors.generic);
+            setEmailResult(data as EmailBreachResponse);
+          }),
         ];
 
         if (handle) {
@@ -196,9 +212,7 @@ export default function App() {
       } else if (activeMode === 'username') {
         const clean = activeQuery.replace(/^@+/, '');
         if (!/^[a-zA-Z0-9._-]{2,39}$/.test(clean)) {
-          throw new Error(
-            'Username harus 2–39 karakter dan hanya boleh berisi huruf, angka, titik, strip, atau underscore.'
-          );
+          throw new Error(t.errors.invalidUsername);
         }
         const res = await fetch('/api/username', {
           method: 'POST',
@@ -206,15 +220,16 @@ export default function App() {
           body: JSON.stringify({ username: clean }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal memindai username.');
+        if (!res.ok) throw new Error(data.error || t.errors.generic);
         setUsernameResult(data as UsernameScanResponse);
       } else if (activeMode === 'phone') {
-        const info = analyzeIndonesianPhone(activeQuery);
-        if (info.normalized.length < 9) {
-          throw new Error('Masukkan nomor HP Indonesia yang valid (contoh: 0812-3456-7890).');
+        const info = analyzePhone(activeQuery, lang);
+        if (info.normalized.replace(/\D/g, '').length < 8) {
+          throw new Error(t.errors.invalidPhone);
         }
-        // Zero-server transmission: phone analysis stays strictly local in the browser
+        setLastPhoneRaw(activeQuery);
         setPhoneInfo(info);
+        setLastTargetLabel(info.masked);
       } else if (activeMode === 'password') {
         const fullSha1 = await sha1Hex(activeQuery);
         const prefix = fullSha1.slice(0, 5);
@@ -226,7 +241,7 @@ export default function App() {
           body: JSON.stringify({ type: 'password_prefix', prefix }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal memeriksa kata sandi.');
+        if (!res.ok) throw new Error(data.error || t.errors.generic);
 
         const lines = String(data.rangeText || '').split(/\r?\n/);
         let count = 0;
@@ -245,7 +260,7 @@ export default function App() {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Terjadi kesalahan saat memindai.');
+      setError(err instanceof Error ? err.message : t.errors.generic);
     } finally {
       setLoading(false);
     }
@@ -268,8 +283,6 @@ export default function App() {
     );
   };
 
-  const activeModeConfig = MODES.find((m) => m.id === mode)!;
-
   return (
     <div className="min-h-screen bg-[#060913] bg-cyber-grid text-slate-100 relative overflow-x-hidden">
       {/* Subtle ambient glow */}
@@ -280,8 +293,8 @@ export default function App() {
 
       {/* Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-800/70 bg-[#060913]/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <a href="#" className="flex items-center gap-2.5 group">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <a href="#" className="flex items-center gap-2.5 group shrink-0">
             <div className="relative w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
               <Radar className="w-5 h-5" />
             </div>
@@ -290,26 +303,59 @@ export default function App() {
                 Trace<span className="text-emerald-400">Scope</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                ID Regional
+                {t.badgeRegion}
               </span>
             </div>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-slate-300">
             <a href="#scanner" className="hover:text-emerald-400 transition">
-              Pemindai
+              {t.navScanner}
             </a>
             <a href="#katalog-indonesia" className="hover:text-emerald-400 transition">
-              Katalog Kebocoran ID
+              {t.navCatalog}
             </a>
             <a href="#privasi" className="hover:text-emerald-400 transition">
-              Zero-Storage Privacy
+              {t.navPrivacy}
             </a>
           </nav>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
-            <Lock className="w-3 h-3" />
-            <span>Tanpa Simpan Data</span>
+          <div className="flex items-center gap-2.5">
+            {/* Language Switcher (ID / EN) */}
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center rounded-full border border-slate-800 bg-slate-900/90 p-0.5 text-[11px] font-semibold"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
+                  lang === 'id'
+                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
+                  lang === 'en'
+                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Globe className="w-3 h-3" />
+                EN
+              </button>
+            </div>
+
+            <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
+              <Lock className="w-3 h-3" />
+              <span>{t.zeroStorageBadge}</span>
+            </div>
           </div>
         </div>
       </header>
@@ -320,18 +366,16 @@ export default function App() {
           <div className="text-center max-w-3xl mx-auto mb-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300 mb-5">
               <Sparkles className="w-3.5 h-3.5" />
-              Personal Digital Footprint &amp; Breach Checker
+              {t.heroBadge}
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
-              Apakah Data &amp; Jejak Digital Anda{' '}
+              {t.heroTitlePrefix}{' '}
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-teal-300 bg-clip-text text-transparent">
-                Sudah Terekspos?
+                {t.heroTitleAccent}
               </span>
             </h1>
             <p className="mt-4 text-sm sm:text-base text-slate-400 leading-relaxed">
-              Periksa apakah email, username, nomor HP, atau password Anda pernah muncul di
-              kebocoran data publik maupun tersebar di berbagai platform internet — dilengkapi
-              konteks insiden Indonesia &amp; Skor Risiko Privasi.
+              {t.heroSubtitle}
             </p>
           </div>
 
@@ -339,15 +383,15 @@ export default function App() {
           <div className="max-w-3xl mx-auto glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/50">
             {/* Mode Tabs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-              {MODES.map((m) => {
-                const Icon = m.icon;
-                const active = mode === m.id;
+              {MODE_IDS.map((id) => {
+                const Icon = MODE_ICONS[id];
+                const active = mode === id;
                 return (
                   <button
-                    key={m.id}
+                    key={id}
                     type="button"
                     onClick={() => {
-                      setMode(m.id);
+                      setMode(id);
                       setError(null);
                     }}
                     className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold border transition cursor-pointer ${
@@ -357,7 +401,7 @@ export default function App() {
                     }`}
                   >
                     <Icon className="w-4 h-4" />
-                    {m.label}
+                    {t.modes[id].label}
                   </button>
                 );
               })}
@@ -372,7 +416,7 @@ export default function App() {
                     type={mode === 'password' && !showPassword ? 'password' : 'text'}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder={activeModeConfig.placeholder}
+                    placeholder={t.modes[mode].placeholder}
                     autoComplete="off"
                     spellCheck={false}
                     className="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 pl-11 pr-11 py-3.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition"
@@ -381,7 +425,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      aria-label="Tampilkan atau sembunyikan password"
+                      aria-label="Toggle password visibility"
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -397,12 +441,12 @@ export default function App() {
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Memindai...
+                      {t.scanningButton}
                     </>
                   ) : (
                     <>
                       <Radar className="w-4 h-4" />
-                      Pindai Sekarang
+                      {t.scanButton}
                     </>
                   )}
                 </button>
@@ -416,7 +460,7 @@ export default function App() {
                     onChange={(e) => setAlsoScanHandle(e.target.checked)}
                     className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500/40"
                   />
-                  Sekaligus pindai jejak username dari nama depan email di 18 platform publik
+                  {t.alsoScanHandle}
                 </label>
               )}
             </form>
@@ -427,15 +471,16 @@ export default function App() {
                 <Fingerprint className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 {localHash ? (
                   <span className="truncate">
-                    SHA-256 Lokal: <span className="text-emerald-300">{localHash.slice(0, 28)}…</span>
+                    {t.localHashLabel}{' '}
+                    <span className="text-emerald-300">{localHash.slice(0, 28)}…</span>
                   </span>
                 ) : (
-                  <span>Proteksi Privasi Aktif: Hashing Lokal &amp; Zero-Storage</span>
+                  <span>{t.privacyActiveLabel}</span>
                 )}
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-slate-500">Coba cepat:</span>
+                <span className="text-slate-500">{t.quickTry}</span>
                 <button
                   type="button"
                   onClick={() => handleDemo('email', 'test@example.com')}
@@ -452,10 +497,10 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDemo('phone', '0812-3456-7890')}
+                  onClick={() => handleDemo('phone', t.demoPhone)}
                   className="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-slate-300 font-mono transition cursor-pointer"
                 >
-                  0812-3456-7890
+                  {t.demoPhone}
                 </button>
               </div>
             </div>
@@ -480,10 +525,8 @@ export default function App() {
               <Radar className="w-8 h-8 text-emerald-400 animate-spin" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Sedang Memindai Jejak Digital…</h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Memeriksa indeks kebocoran data publik dan keberadaan akun di berbagai platform secara realtime.
-              </p>
+              <h2 className="text-base font-bold text-white">{t.loadingTitle}</h2>
+              <p className="text-xs text-slate-400 mt-1">{t.loadingSubtitle}</p>
             </div>
           </section>
         )}
@@ -491,6 +534,7 @@ export default function App() {
         {!loading && hasResults && scoreBreakdown && (
           <section className="space-y-6">
             <RiskGauge
+              lang={lang}
               breakdown={scoreBreakdown}
               projectedScore={projectedScore}
               targetLabel={lastTargetLabel}
@@ -500,15 +544,17 @@ export default function App() {
 
             {(emailResult || phoneInfo || passwordResult) && (
               <BreachResults
+                lang={lang}
                 emailResult={emailResult}
                 phoneInfo={phoneInfo}
                 passwordResult={passwordResult}
               />
             )}
 
-            {usernameResult && <UsernameResults data={usernameResult} />}
+            {usernameResult && <UsernameResults lang={lang} data={usernameResult} />}
 
             <SecurityChecklist
+              lang={lang}
               actions={checklistActions}
               completedIds={completedChecklist}
               onToggle={toggleChecklist}
@@ -516,44 +562,35 @@ export default function App() {
           </section>
         )}
 
-        {/* Indonesian Breach Catalog */}
-        <IndonesianBreachCatalog />
+        {/* Regional (ID) or Global (EN) Breach Catalog */}
+        <IndonesianBreachCatalog lang={lang} />
 
         {/* Privacy Architecture Section */}
         <section id="privasi" className="scroll-mt-24">
           <div className="glass-panel rounded-3xl p-6 sm:p-8">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">
               <ShieldCheck className="w-4 h-4" />
-              Arsitektur Privacy-First
+              {t.privacy.eyebrow}
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-6">
-              Bagaimana TraceScope Menjaga Data Anda Tetap Aman?
+              {t.privacy.title}
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
                 <Lock className="w-5 h-5 text-emerald-400 mb-3" />
-                <h3 className="text-sm font-bold text-white mb-1.5">Zero-Storage &amp; Tanpa Log</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  TraceScope berjalan di atas Cloudflare Edge tanpa database penyimpanan input pengguna.
-                  Email, username, dan hasil pemindaian langsung hilang saat tab ditutup.
-                </p>
+                <h3 className="text-sm font-bold text-white mb-1.5">{t.privacy.cards[0].title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{t.privacy.cards[0].desc}</p>
               </div>
               <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
                 <KeyRound className="w-5 h-5 text-cyan-400 mb-3" />
-                <h3 className="text-sm font-bold text-white mb-1.5">k-Anonymity &amp; Hashing Lokal</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Untuk Cek Password, sandi Anda di-hash dengan SHA-1 di browser dan hanya 5 karakter
-                  pertama yang dikirim ke API Have I Been Pwned. Sandi asli tidak pernah meninggalkan perangkat Anda.
-                </p>
+                <h3 className="text-sm font-bold text-white mb-1.5">{t.privacy.cards[1].title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{t.privacy.cards[1].desc}</p>
               </div>
               <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
                 <Shield className="w-5 h-5 text-amber-400 mb-3" />
-                <h3 className="text-sm font-bold text-white mb-1.5">Kepatuhan Privasi Nomor HP</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Analisis nomor HP dilakukan 100% di sisi browser Anda tanpa dikirim ke server mana pun,
-                  sejalan dengan prinsip perlindungan data pribadi (UU PDP Indonesia).
-                </p>
+                <h3 className="text-sm font-bold text-white mb-1.5">{t.privacy.cards[2].title}</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{t.privacy.cards[2].desc}</p>
               </div>
             </div>
           </div>
@@ -565,9 +602,7 @@ export default function App() {
           <p>
             <strong className="text-slate-300">TraceScope</strong> — Personal Digital Footprint &amp; Breach Checker
           </p>
-          <p>
-            Didukung oleh XposedOrNot, Have I Been Pwned (k-Anonymity), &amp; Intelijen Insiden Regional Indonesia.
-          </p>
+          <p>{t.footerRight}</p>
         </div>
       </footer>
     </div>

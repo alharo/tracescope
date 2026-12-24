@@ -8,16 +8,19 @@ import {
   ShieldAlert,
   XCircle,
 } from 'lucide-react';
-import type { UsernameScanResponse } from '../types';
+import { getCopy } from '../i18n';
+import type { Language, UsernameScanResponse } from '../types';
 
 interface UsernameResultsProps {
+  lang: Language;
   data: UsernameScanResponse;
 }
 
-const CATEGORIES = ['Semua', 'Sosial', 'Developer', 'Forum', 'Gaming', 'Kreatif'] as const;
+const RAW_CATEGORIES = ['Semua', 'Sosial', 'Developer', 'Forum', 'Gaming', 'Kreatif'] as const;
 
-export function UsernameResults({ data }: UsernameResultsProps) {
-  const [filterCat, setFilterCat] = useState<(typeof CATEGORIES)[number]>('Semua');
+export function UsernameResults({ lang, data }: UsernameResultsProps) {
+  const t = getCopy(lang).username;
+  const [filterCat, setFilterCat] = useState<(typeof RAW_CATEGORIES)[number]>('Semua');
   const [onlyFound, setOnlyFound] = useState(false);
 
   const filtered = useMemo(() => {
@@ -30,6 +33,23 @@ export function UsernameResults({ data }: UsernameResultsProps) {
       });
   }, [data.results, filterCat, onlyFound]);
 
+  const manualLinks = useMemo(() => {
+    const u = data.username;
+    if (lang === 'en') {
+      return [
+        { platform: 'Instagram', url: `https://www.instagram.com/${u}/` },
+        { platform: 'TikTok', url: `https://www.tiktok.com/@${u}` },
+        { platform: 'X (Twitter)', url: `https://x.com/${u}` },
+        { platform: 'Facebook', url: `https://www.facebook.com/${u}` },
+        { platform: 'LinkedIn', url: `https://www.linkedin.com/in/${u}` },
+        { platform: 'YouTube', url: `https://www.youtube.com/@${u}` },
+        { platform: 'Twitch', url: `https://www.twitch.tv/${u}` },
+        { platform: 'Pinterest', url: `https://www.pinterest.com/${u}/` },
+      ];
+    }
+    return data.manualPlatforms;
+  }, [lang, data.username, data.manualPlatforms]);
+
   return (
     <div className="glass-panel rounded-2xl p-6 shadow-xl shadow-black/30 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -39,11 +59,10 @@ export function UsernameResults({ data }: UsernameResultsProps) {
           </div>
           <div>
             <h3 className="text-base font-bold text-white">
-              Pemindaian Jejak Username: <span className="font-mono text-cyan-300">@{data.username}</span>
+              {t.title} <span className="font-mono text-cyan-300">@{data.username}</span>
             </h3>
             <p className="text-xs text-slate-400">
-              Terdeteksi aktif di <strong className="text-white">{data.foundCount}</strong> dari{' '}
-              {data.scannedCount} platform publik ({(data.durationMs / 1000).toFixed(2)} dtk)
+              {t.subtitle(data.foundCount, data.scannedCount, (data.durationMs / 1000).toFixed(2))}
             </p>
           </div>
         </div>
@@ -55,12 +74,12 @@ export function UsernameResults({ data }: UsernameResultsProps) {
             onChange={(e) => setOnlyFound(e.target.checked)}
             className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500/40"
           />
-          Hanya tampilkan yang aktif
+          {t.onlyFound}
         </label>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
+        {RAW_CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
@@ -71,7 +90,7 @@ export function UsernameResults({ data }: UsernameResultsProps) {
                 : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
             }`}
           >
-            {cat}
+            {t.categories[cat] || cat}
           </button>
         ))}
       </div>
@@ -97,28 +116,28 @@ export function UsernameResults({ data }: UsernameResultsProps) {
                   {isFound ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3" />
-                      Aktif
+                      {t.statusFound}
                     </span>
                   ) : isUnknown ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">
                       <HelpCircle className="w-3 h-3" />
-                      Cek Manual
+                      {t.statusUnknown}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-full">
                       <XCircle className="w-3 h-3" />
-                      Tidak Ada
+                      {t.statusNotFound}
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-2 mt-1.5 text-[11px] text-slate-400">
-                  <span>{item.category}</span>
+                  <span>{t.categories[item.category] || item.category}</span>
                   <span>•</span>
                   <span className="font-mono">{item.latencyMs} ms</span>
                   {isFound && item.exposureLevel === 'high' && (
                     <span className="inline-flex items-center gap-0.5 text-rose-300 font-medium">
-                      • <ShieldAlert className="w-3 h-3" /> Eksposur Tinggi
+                      • <ShieldAlert className="w-3 h-3" /> {t.highExposure}
                     </span>
                   )}
                 </div>
@@ -137,7 +156,7 @@ export function UsernameResults({ data }: UsernameResultsProps) {
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-cyan-400 hover:text-cyan-300"
                 >
-                  Buka Profil
+                  {t.openProfile}
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -146,20 +165,16 @@ export function UsernameResults({ data }: UsernameResultsProps) {
         })}
       </div>
 
-      {/* Manual verification links for anti-bot platforms popular in Indonesia */}
       <div className="pt-4 border-t border-slate-800/80">
         <div className="flex items-center gap-2 mb-2.5">
           <Globe className="w-4 h-4 text-slate-400" />
           <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Verifikasi Cepat Platform Populer Indonesia (Anti-Bot)
+            {t.manualTitle}
           </h4>
         </div>
-        <p className="text-xs text-slate-400 mb-3">
-          Platform berikut membatasi pemindaian otomatis. Klik langsung untuk memeriksa apakah username{' '}
-          <span className="font-mono text-slate-200">@{data.username}</span> aktif di sana:
-        </p>
+        <p className="text-xs text-slate-400 mb-3">{t.manualDesc}</p>
         <div className="flex flex-wrap gap-2">
-          {data.manualPlatforms.map((mp) => (
+          {manualLinks.map((mp) => (
             <a
               key={mp.platform}
               href={mp.url}
