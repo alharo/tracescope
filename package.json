@@ -1,0 +1,32 @@
+{
+  "name": "tracescope",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b --noEmit 2>/dev/null || tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pages:dev": "wrangler pages dev dist --port 8788"
+  },
+  "bugs": {
+    "url": "https://github.com/alharo/tracescope/issues"
+  },
+  "homepage": "https://github.com/alharo/tracescope#readme",
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}
