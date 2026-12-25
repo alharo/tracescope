@@ -1,22 +1,43 @@
 {
-  "lastSyncedAt": "2026-12-24T07:56:53.661Z",
+  "lastSyncedAt": "2026-12-25T08:22:27.607Z",
   "schedule": "Daily 02:00 UTC (09:00 WIB)",
-  "totalGlobalBreachesTracked": 1133,
+  "totalGlobalBreachesTracked": 1134,
   "sources": [
     {
       "name": "Have I Been Pwned",
       "status": "operational",
-      "count": 1064,
-      "latencyMs": 243
+      "count": 1065,
+      "latencyMs": 264
     },
     {
       "name": "XposedOrNot",
       "status": "operational",
       "count": 811,
-      "latencyMs": 53
+      "latencyMs": 86
     }
   ],
   "latestGlobalBreaches": [
+    {
+      "id": "hibp-ccijp",
+      "platform": "CCIJP",
+      "domain": "ccijp.fr",
+      "date": "2026-12-21",
+      "addedDate": "2026-12-24T16:26:38Z",
+      "year": 2026,
+      "records": 84944,
+      "scale": "~85K records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Genders",
+        "Names",
+        "Nationalities",
+        "Phone numbers"
+      ],
+      "summary": "In December 2026, data from the Commission de la carte d'identité des journalistes professionnels (CCIJP) was published to a hacking forum. Responsible for issuing press cards to professional journalists in France, the C",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
     {
       "id": "hibp-stanleyblackanddecker",
       "platform": "Stanley Black & Decker",
@@ -228,22 +249,6 @@
         "Purchases"
       ],
       "summary": "In November 2026, French sporting goods retailer Decathlon suffered a data breach at one of its external service providers. The data was subsequently published to a popular hacking forum and contained 138k unique email a",
-      "source": "HIBP",
-      "isIndonesian": false
-    },
-    {
-      "id": "hibp-bromcom",
-      "platform": "Bromcom",
-      "domain": "bromcom.com",
-      "date": "2026-09-06",
-      "addedDate": "2026-11-23T06:36:04Z",
-      "year": 2026,
-      "records": 355051,
-      "scale": "~355K records",
-      "exposedFields": [
-        "Email addresses"
-      ],
-      "summary": "In September 2026, UK education software provider Bromcom suffered a data breach involving a legacy single sign-on (SSO) registration system. The incident exposed 355k unique email addresses belonging to staff and pupils",
       "source": "HIBP",
       "isIndonesian": false
     }
