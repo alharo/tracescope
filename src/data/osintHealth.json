@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-26T07:58:22.893Z",
+  "checkedAt": "2026-12-27T07:59:05.677Z",
   "schedule": "Daily 02:00 UTC (09:00 WIB)",
   "operationalCount": 17,
   "totalCount": 20,
@@ -9,140 +9,140 @@
       "type": "Breach API",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 162
+      "latencyMs": 96
     },
     {
       "name": "HIBP Pwned Passwords",
       "type": "Breach API",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 206
+      "latencyMs": 67
     },
     {
       "name": "GitHub",
       "type": "Username OSINT",
       "status": "operational",
-      "httpStatus": 200,
-      "latencyMs": 1011
+      "httpStatus": 403,
+      "latencyMs": 74
     },
     {
       "name": "GitLab",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 212
+      "latencyMs": 210
     },
     {
       "name": "Reddit",
       "type": "Username OSINT",
       "status": "degraded",
       "httpStatus": 403,
-      "latencyMs": 221
+      "latencyMs": 68
     },
     {
       "name": "Dev.to",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 404,
-      "latencyMs": 219
+      "latencyMs": 126
     },
     {
       "name": "Hacker News",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 260
+      "latencyMs": 180
     },
     {
       "name": "Bluesky",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 522
+      "latencyMs": 181
     },
     {
       "name": "Telegram",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 569
+      "latencyMs": 728
     },
     {
       "name": "Linktree",
       "type": "Username OSINT",
       "status": "degraded",
       "httpStatus": 406,
-      "latencyMs": 531
+      "latencyMs": 215
     },
     {
       "name": "Medium",
       "type": "Username OSINT",
       "status": "degraded",
       "httpStatus": 403,
-      "latencyMs": 331
+      "latencyMs": 86
     },
     {
       "name": "Steam",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 428
+      "latencyMs": 178
     },
     {
       "name": "Roblox",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 859
+      "latencyMs": 708
     },
     {
       "name": "Chess.com",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 421
+      "latencyMs": 178
     },
     {
       "name": "npm",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 434
+      "latencyMs": 141
     },
     {
       "name": "PyPI",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 378
+      "latencyMs": 175
     },
     {
       "name": "Keybase",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 470
+      "latencyMs": 253
     },
     {
       "name": "Gravatar",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 404,
-      "latencyMs": 368
+      "latencyMs": 258
     },
     {
       "name": "Scratch",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 509
+      "latencyMs": 231
     },
     {
       "name": "Codeforces",
       "type": "Username OSINT",
       "status": "operational",
       "httpStatus": 200,
-      "latencyMs": 617
+      "latencyMs": 548
     }
   ]
 }
