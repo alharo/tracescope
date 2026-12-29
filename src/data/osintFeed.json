@@ -1,22 +1,42 @@
 {
-  "lastSyncedAt": "2026-12-28T09:04:10.652Z",
+  "lastSyncedAt": "2026-12-29T08:57:57.088Z",
   "schedule": "Daily 02:00 UTC (09:00 WIB)",
-  "totalGlobalBreachesTracked": 1134,
+  "totalGlobalBreachesTracked": 1135,
   "sources": [
     {
       "name": "Have I Been Pwned",
       "status": "operational",
-      "count": 1065,
-      "latencyMs": 378
+      "count": 1067,
+      "latencyMs": 198
     },
     {
       "name": "XposedOrNot",
       "status": "operational",
-      "count": 811,
-      "latencyMs": 41
+      "count": 812,
+      "latencyMs": 33
     }
   ],
   "latestGlobalBreaches": [
+    {
+      "id": "hibp-leakedcx",
+      "platform": "Leaked.cx",
+      "domain": "leaked.cx",
+      "date": "2026-12-27",
+      "addedDate": "2026-12-28T14:36:58Z",
+      "year": 2026,
+      "records": 327296,
+      "scale": "~327K records",
+      "exposedFields": [
+        "Email addresses",
+        "Geographic locations",
+        "Passwords",
+        "Private messages",
+        "Usernames"
+      ],
+      "summary": "In December 2026, the unreleased music forum Leaked.cx suffered a data breach when an attacker copied its entire database. The data was subsequently published online and included 327k unique email addresses along with us",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
     {
       "id": "hibp-ccijp",
       "platform": "CCIJP",
@@ -230,26 +250,6 @@
       ],
       "summary": "BreachForums, a hacking forum, was compromised by a rival forum in December 2026, with data subsequently published online exposing 718k unique email addresses belonging to registered users and individuals whose informati",
       "source": "XposedOrNot",
-      "isIndonesian": false
-    },
-    {
-      "id": "hibp-decathlon",
-      "platform": "Decathlon",
-      "domain": "decathlon.fr",
-      "date": "2026-11-22",
-      "addedDate": "2026-11-29T23:50:14Z",
-      "year": 2026,
-      "records": 137535,
-      "scale": "~138K records",
-      "exposedFields": [
-        "Email addresses",
-        "Names",
-        "Phone numbers",
-        "Physical addresses",
-        "Purchases"
-      ],
-      "summary": "In November 2026, French sporting goods retailer Decathlon suffered a data breach at one of its external service providers. The data was subsequently published to a popular hacking forum and contained 138k unique email a",
-      "source": "HIBP",
       "isIndonesian": false
     }
   ],
