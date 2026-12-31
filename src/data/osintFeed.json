@@ -1,22 +1,43 @@
 {
-  "lastSyncedAt": "2026-12-30T08:50:26.696Z",
+  "lastSyncedAt": "2026-12-31T08:48:33.338Z",
   "schedule": "Daily 02:00 UTC (09:00 WIB)",
-  "totalGlobalBreachesTracked": 1135,
+  "totalGlobalBreachesTracked": 1136,
   "sources": [
     {
       "name": "Have I Been Pwned",
       "status": "operational",
-      "count": 1067,
-      "latencyMs": 235
+      "count": 1068,
+      "latencyMs": 300
     },
     {
       "name": "XposedOrNot",
       "status": "operational",
       "count": 813,
-      "latencyMs": 100
+      "latencyMs": 32
     }
   ],
   "latestGlobalBreaches": [
+    {
+      "id": "hibp-vail",
+      "platform": "Vail Resorts",
+      "domain": "vail.com",
+      "date": "2026-12-01",
+      "addedDate": "2026-12-30T14:30:42Z",
+      "year": 2026,
+      "records": 8945406,
+      "scale": "~8.9M records",
+      "exposedFields": [
+        "Dates of birth",
+        "Email addresses",
+        "Family members' names",
+        "Genders",
+        "Income levels",
+        "Job titles"
+      ],
+      "summary": "In December 2026, ski resort operator Vail Resorts confirmed a data breach. The company had been named by the Inception extortion group, which subsequently published the data on its leak site. The breach exposed 8.9M uni",
+      "source": "HIBP",
+      "isIndonesian": false
+    },
     {
       "id": "hibp-leakedcx",
       "platform": "Leaked.cx",
@@ -231,24 +252,6 @@
         "Display names"
       ],
       "summary": "BreachForums, a hacking forum operating under the breached/st domain, suffered a data breach in December 2026, with data subsequently published on a rival forum exposing 335k unique email addresses along with usernames, ",
-      "source": "XposedOrNot",
-      "isIndonesian": false
-    },
-    {
-      "id": "xon-breachforums-2026",
-      "platform": "BreachForums-2026",
-      "domain": "bf.st",
-      "date": "2026-12-01",
-      "addedDate": "2026-12-01",
-      "year": 2026,
-      "records": 718860,
-      "scale": "~719K records",
-      "exposedFields": [
-        "Email addresses",
-        "Usernames",
-        "Passwords"
-      ],
-      "summary": "BreachForums, a hacking forum, was compromised by a rival forum in December 2026, with data subsequently published online exposing 718k unique email addresses belonging to registered users and individuals whose informati",
       "source": "XposedOrNot",
       "isIndonesian": false
     }
