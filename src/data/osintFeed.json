@@ -1,5 +1,5 @@
 {
-  "lastSyncedAt": "2026-12-31T08:48:33.338Z",
+  "lastSyncedAt": "2027-01-01T09:02:39.411Z",
   "schedule": "Daily 02:00 UTC (09:00 WIB)",
   "totalGlobalBreachesTracked": 1136,
   "sources": [
@@ -7,13 +7,13 @@
       "name": "Have I Been Pwned",
       "status": "operational",
       "count": 1068,
-      "latencyMs": 300
+      "latencyMs": 205
     },
     {
       "name": "XposedOrNot",
       "status": "operational",
       "count": 813,
-      "latencyMs": 32
+      "latencyMs": 27
     }
   ],
   "latestGlobalBreaches": [
